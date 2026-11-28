@@ -195,6 +195,7 @@ CREATE TABLE IF NOT EXISTS screenshots (
   sha256       TEXT NOT NULL,
   uploaded_by  TEXT REFERENCES users(id),
   created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+  is_cover     INTEGER NOT NULL DEFAULT 0,    -- 1 = the maintainer's chosen cover (migration 0024)
   held_at      TEXT,                          -- set = waiting for a moderator, not public (migration 0023)
   held_reason  TEXT,                          -- new_provider_account | first_upload_new_account
   approved_by  TEXT REFERENCES users(id),

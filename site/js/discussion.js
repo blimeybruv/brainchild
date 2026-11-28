@@ -186,6 +186,13 @@
             BC.api("POST", "/api/screenshots/" + n + "/delete", {}).then(function (res) { if (res.ok) { shots.splice(shots.indexOf(n), 1); show(shots[0]); draw(); } else note(BC.errorText(res.data && res.data.error)); });
           });
           wrap.appendChild(del);
+          if (i === 0) wrap.appendChild(h("span", { class: "muted small", text: "Cover" }));
+          else wrap.appendChild(small("Make cover", function () {
+            BC.api("POST", "/api/screenshots/" + n + "/cover", {}).then(function (res) {
+              if (res.ok) { shots.splice(shots.indexOf(n), 1); shots.unshift(n); show(n); draw(); note("Cover changed. Cards across the site show it within a minute."); }
+              else note(BC.errorText(res.data && res.data.error));
+            });
+          }));
         }
         strip.appendChild(wrap);
       });

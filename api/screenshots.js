@@ -111,6 +111,18 @@ export async function deleteScreenshot(request, env, session, id) {
   return privateJson({ ok: true });
 }
 
+// POST /api/screenshots/<id>/cover : the maintainer makes this screenshot the project's cover.
+export async function setCover(request, env, session, id) {
+  const shot = await env.DB.prepare("SELECT id, project_id, held_at FROM screenshots WHERE id = ?").bind(id).first();
+  if (!shot) return bad("not_found", 404);
+  if (shot.held_at) return bad("screenshot_held", 409);
+  const m = await maintainerOf(request, env, session, shot.project_id);
+  if (m.response) return m.response;
+  await env.DB.prepare("UPDATE screenshots SET is_cover = CASE WHEN id = ? THEN 1 ELSE 0 END WHERE project_id = ?").bind(id, shot.project_id).run();
+  await clearCached(request, shot.project_id);
+  return privateJson({ ok: true });
+}
+
 async function clearCached(request, projectId, shotId) {
   const origin = new URL(request.url).origin;
   const paths = ["/api/projects", "/api/projects/" + projectId];

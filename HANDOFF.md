@@ -1014,6 +1014,33 @@ Screenshots stay post-moderated: they go live straight away and can be reported.
   the moderation item and the notice. The older discussion/screenshot suite still passes. The blog-vote
   suite's 6 failures happen without these changes too (old test data).
 
+## Owner request, 28 Nov: listing a fork
+
+**The gap:** anyone can fork a public repo and is then admin of the fork, so today they could list it,
+even as Up for adoption, with no credit to the original. The forge record already carries `fork`,
+`parent` and `parent_id` (`forge.js`), but the listing flow ignores them.
+
+**When the repo being listed is a fork:**
+1. **Label and credit it.**
+   - Store the parent (host, full name, id) on the project, and show "Fork of
+     [original](link)" on the listing form, the card's meta line and the project page.
+   - Add the original owner to lineage as **original creator**. Look them up by their forge account if
+     they have a Brainchild account; otherwise record the forge handle as text. Credit is never removed.
+2. **Check the original's license.**
+   - Fetch the parent's license with the same detection as listing, including the smarter matcher.
+   - **No license:** refuse with `fork_of_unlicensed` and a plain message: "The original project has
+     no license, so a copy can't be shared or listed. Ask its maker to add one."
+   - **Has a license:** the fork's own license must be compatible. GPL stays GPL; NC or SA art keeps
+     its terms. If the fork's license is incompatible, explain it and stop.
+3. **Original already listed on Brainchild** (match on parent id and host):
+   - Show "This project is already on Brainchild" with links to adopt it or contribute.
+   - Allow listing anyway only after the maker ticks "My fork has gone its own way", and keep the
+     "Fork of" label linking to the original's Brainchild page.
+   - A fork can never be listed as Up for adoption while the original is listed and Active or Open for
+     collaboration. Offer Open for collaboration or Needs testers instead.
+4. **Re-check on Edit and handoff,** in case the parent's license changed or the original got listed.
+5. **Note in the License record** that the project is a fork, with the parent's license snapshot.
+
 ## Relay rules (decided by the owner, 13 Nov; confirmed again in chat the same evening)
 
 A round lasts one calendar month. The Relay mockup shows the stages.

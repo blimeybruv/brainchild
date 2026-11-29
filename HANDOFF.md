@@ -1065,6 +1065,26 @@ even as Up for adoption, with no credit to the original. The forge record alread
      candidates for adoption.
    - Store `repo_checked_at`. Keep everything else on-demand, as now (listing, edit, handoff).
 
+## Owner request, 29 Nov: check the art license against the repo
+
+The code license is always read from the repo, but the art or assets license is the maker's choice on
+the form, so the two can disagree with what the repo says.
+- **Look for an art license file:** at the listed commit, search the repo root, and `assets/`,
+  `art/`, `media/` one level down, for `LICENSE-ART*`, `LICENSE-ASSETS*`, `ASSETS-LICENSE*`,
+  `ART-LICENSE*`, `LICENSE.art*` and `CC-BY*`. Also check a README "Licence/License" section for a
+  Creative Commons name or URL (creativecommons.org/licenses/…/4.0).
+- **Recognise it:** use the same normalise-and-contain matcher as the code licenses, with the CC
+  legal-code texts (CC0, BY, BY-SA, BY-NC, BY-NC-SA; ND is refused) stored in the repo. A plain CC deed
+  URL or exact license name counts as a match too, marked "named, not full text".
+- **If the form says "Same as the code"** but an art license is found: offer it ("Your repo says the art
+  is CC BY-NC-SA 4.0. Use that?").
+- **If the form disagrees with the file:** warn, and the maker must either change the form or tick "The
+  file in the repo is out of date; I'll fix it". Record that answer and the detected file in the
+  license snapshot.
+- **If nothing is found:** no warning. The form's choice stands as the maker's statement, recorded in the
+  snapshot as "stated on Brainchild".
+- **When it runs:** at listing, on every Edit save and at handoff, like the code license check.
+
 ## Relay rules (decided by the owner, 13 Nov; confirmed again in chat the same evening)
 
 A round lasts one calendar month. The Relay mockup shows the stages.

@@ -1041,6 +1041,30 @@ even as Up for adoption, with no credit to the original. The forge record alread
 4. **Re-check on Edit and handoff,** in case the parent's license changed or the original got listed.
 5. **Note in the License record** that the project is a fork, with the parent's license snapshot.
 
+## Owner request, 29 Nov: old repos after adoption, and dormant listings
+
+1. **Previous repos can't be listed again.** In the listing flow, alongside the current-repo duplicate
+   check (`listings.js`, `already_listed`), also match the repo against `lineage.repo_full_name` /
+   host, and the old repo ids if stored, for every project. On a match, refuse with
+   `repo_handed_off` and the message: "This repo was handed off. The project lives on at [page]."
+   Allow an exception only for the project's own current maintainer re-pointing their listing.
+   Add to the generated handoff rules and the adoption success page: "Original maker: consider
+   archiving your repo on GitHub/GitLab, with a README line pointing to the new home."
+2. **Dormant and archived listings.**
+   - **Schedule:** a weekly Cron Trigger on the site Worker (free) checks each visible listing with
+     one repo request: `archived`, `pushed_at`, 404.
+   - **Rate limits:** authenticate as the GitHub OAuth app (client id and secret: 5,000 requests an
+     hour), use conditional requests (ETag / If-None-Match; a 304 doesn't count towards the limit),
+     and spread the run over the hour. GitLab works the same way, with its API.
+   - **Repo archived or deleted:** set a `repo_state` flag ("archived" / "gone"), show it on the card and
+     page ("Repository archived on GitHub"), and send the maintainer a notice asking them to update the
+     listing. Never delete or hide the listing automatically.
+   - **No push for 6 months:** show a "Dormant" label (not a status change). Send the maintainer one
+     notice, "Still working on it? Mark it Active, or put it up for adoption". If they respond, clear the
+     label. Browse gets a "Hide dormant" filter, off by default, because dormant projects are good
+     candidates for adoption.
+   - Store `repo_checked_at`. Keep everything else on-demand, as now (listing, edit, handoff).
+
 ## Relay rules (decided by the owner, 13 Nov; confirmed again in chat the same evening)
 
 A round lasts one calendar month. The Relay mockup shows the stages.
